@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Prenatal Legacy & Values Composer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --warm-cream: #FFF8F0;
+  --soft-rose: #E8B4B8;
+  --deep-plum: #4A2040;
+  --sage-green: #8FA68A;
+  --golden: #D4A853;
+  --lavender: #C3B1E1;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Inter', sans-serif; background: var(--warm-cream); color: #2D2D2D; }
+h1, h2, h3 { font-family: 'Playfair Display', serif; }
+.gradient-header { background: linear-gradient(135deg, #4A2040 0%, #6B3A5E 50%, #8FA68A 100%); }
+.card-shadow { box-shadow: 0 4px 20px rgba(74, 32, 64, 0.08); }
+.pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 168, 83, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(212, 168, 83, 0); }
+}
+.fade-in { animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+textarea, input { font-family: 'Inter', sans-serif; }
+.progress-ring { transform: rotate(-90deg); }
+.tab-active { border-bottom: 3px solid var(--golden); color: var(--deep-plum); font-weight: 600; }
+.milestone-card:hover { transform: translateY(-2px); transition: transform 0.2s; }
+.btn-primary { background: linear-gradient(135deg, #4A2040, #6B3A5E); }
+.btn-primary:hover { background: linear-gradient(135deg, #5A2850, #7B4A6E); }
+.btn-golden { background: linear-gradient(135deg, #D4A853, #C49843); }
+.btn-golden:hover { background: linear-gradient(135deg, #E4B863, #D4A853); }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--soft-rose); border-radius: 4px; }
+.loading-dots::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+@keyframes dots {
+  0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; }
+}
+.overlay-blur { backdrop-filter: blur(8px); background: rgba(0,0,0,0.4); }
+</style>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        cream: '#FFF8F0',
+        rose: '#E8B4B8',
+        plum: '#4A2040',
+        sage: '#8FA68A',
+        golden: '#D4A853',
+        lavender: '#C3B1E1',
+      }
+    }
+  }
+}
+</script>
+</head>
+<body class="min-h-screen bg-cream" x-data="app()" x-init="init()">
+
+<!-- Header -->
+<header class="gradient-header text-white sticky top-0 z-50">
+  <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🌱</span>
+      <div>
+        <h1 class="text-lg font-bold leading-tight" style="font-family:'Playfair Display',serif">Prenatal Legacy</h1>
+        <p class="text-xs opacity-80">Values & Stories Composer</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button @click="showStats = true" class="p-2 rounded-full hover:bg-white/10 transition" title="Stats">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      </button>
+      <button @click="showSettings = !showSettings" class="p-2 rounded-full hover:bg-white/10 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Tab Navigation -->
+<nav class="bg-white border-b border-rose/30 sticky top-[60px] z-40">
+  <div class="max-w-lg mx-auto flex">
+    <button @click="activeTab = 'home'" :class="activeTab === 'home' ? 'tab-active' : 'text-gray-500'" class="flex-1 py-3 text-sm text-center transition min-h-[44px]">
+      🏠 Home
+    </button>
+    <button @click="activeTab = 'prompts'" :class="activeTab === 'prompts' ? 'tab-active' : 'text-gray-500'" class="flex-1 py-3 text-sm text-center transition min-h-[44px]">
+      ✍️ Prompts
+    </button>
+    <button @click="activeTab = 'legacy'" :class="activeTab === 'legacy' ? 'tab-active' : 'text-gray-500'" class="flex-1 py-3 text-sm text-center transition min-h-[44px]">
+      📖 Legacy
+    </button>
+    <button @click="activeTab = 'milestones'" :class="activeTab === 'milestones' ? 'tab-active' : 'text-gray-500'" class="flex-1 py-3 text-sm text-center transition min-h-[44px]">
+      🌟 Milestones
+    </button>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="max-w-lg mx-auto px-4 pb-24">
+
+  <!-- Onboarding Modal -->
+  <template x-if="showOnboarding">
+    <div class="fixed inset-0 z-50 overlay-blur flex items-center justify-center p-4 fade-in">
+      <div class="bg-white rounded-2xl p-6 max-w-sm w-full card-shadow">
+        <div class="text-center mb-6">
+          <div class="text-5xl mb-3">🌱✨</div>
+          <h2 class="text-2xl font-bold text-plum mb-2" style="font-family:'Playfair Display',serif">Welcome, Dear Parent</h2>
+          <p class="text-gray-600 text-sm leading-relaxed">Create a beautiful legacy packet for your little one — weaving together your values, family stories, and heartfelt intentions.</p>
+        </div>
+        <div class="space-y-3 mb-6">
+          <div class="flex items-start gap-3 p-3 bg-cream rounded-xl">
+            <span class="text-xl">💝</span>
+            <div><p class="text-sm font-medium text-plum">Record Your Values</p><p class="text-xs text-gray-500">Answer guided prompts about what matters most</p></div>
+          </div>
+          <div class="flex items-start gap-3 p-3 bg-cream rounded-xl">
+            <span class="text-xl">📝</span>
+            <div><p class="text-sm font-medium text-plum">AI-Crafted Narratives</p><p class="text-xs text-gray-500">Your words become a cohesive keepsake story</p></div>
+          </div>
+          <div class="flex items-start gap-3 p-3 bg-cream rounded-xl">
+            <span class="text-xl">🎯</span>
+            <div><p class="text-sm font-medium text-plum">Milestone Letters</p><p class="text-xs text-gray-500">Templates for every stage of your child's life</p></div>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <input x-model="parentName" type="text" placeholder="Your name (e.g., Sarah & Mike)" class="w-full px-4 py-3 rounded-xl border border-rose/40 focus:border-plum focus:ring-2 focus:ring-plum/20 outline-none text-sm min-h-[44px]">
+          <input x-model="babyName" type="text" placeholder="Baby's name or nickname (optional)" class="w-full px-4 py-3 rounded-xl border border-rose/40 focus:border-plum focus:ring-2 focus:ring-plum/20 outline-none text-sm min-h-[44px]">
+          <input x-model="dueDate" type="date" class="w-full px-4 py-3 rounded-xl border border-rose/40 focus:border-plum focus:ring-2 focus:ring-plum/20 outline-none text-sm min-h-[44px]">
+          <button @click="completeOnboarding()" :disabled="!parentName" class="w-full btn-primary text-white py-3 rounded-xl font-semibold text-sm min-h-[44px] disabled:opacity-40 transition">
+            Begin Your Legacy Journey 🌿
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- HOME TAB -->
+  <div x-show="activeTab === 'home'" x-transition class="py-6 space-y-5">
+    <!-- Welcome Card -->
+    <div class="bg-white rounded-2xl p-5 card-shadow fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-plum to-sage flex items-center justify-center text-white text-xl">🤱</div>
+        <div>
+          <h2 class="text-lg font-bold text-plum" style="font-family:'Playfair Display',serif">Hello, <span x-text="parentName || 'Dear Parent'"></span> 💕</h2>
+          <p class="text-xs text-gray-500" x-show="dueDate">Due: <span x-text="formatDate(dueDate)"></span> · <span x-text="daysUntilDue()"></span> days to go</p>
+        </div>
+      </div>
+      <template x-if="babyName">
+        <p class="text-sm text-gray-600 mb-3">Building a legacy for <strong class="text-plum" x-text="babyName"></strong> ✨</p>
+      </template>
+
+      <!-- Progress -->
+      <div class="bg-cream rounded-xl p-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-medium text-plum">Your Legacy Progress</span>
+          <span class="text-sm font-bold text-golden" x-text="completionPercent() + '%'"></span>
+        </div>
+        <div class="w-full bg-rose/30 rounded-full h-3">
+          <div class="bg-gradient-to-r from-golden to-sage h-3 rounded-full transition-all duration-500" :style="'width:' + completionPercent() + '%'"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2"><span x-text="answeredCount()"></span> of <span x-text="promptCategories.reduce((a,c)=>a+c.prompts.length,0)"></span> prompts answered</p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-2 gap-3">
+      <button @click="activeTab = 'prompts'; scrollToNext()" class="bg-white rounded-2xl p-4 card-shadow text-left hover:shadow-lg transition min-h-[100px] pulse-glow">
+        <span class="text-2xl block mb-2">✍️</span>
+        <p class="text-sm font-semibold text-plum">Next Prompt</p>
+        <p class="text-xs text-gray-500 mt-1">Continue recording</p>
+      </button>
+      <button @click="generateLegacyPacket()" :disabled="answeredCount() < 3 || generating" class="bg-white rounded-2xl p-4 card-shadow text-left hover:shadow-lg transition min-h-[100px] disabled:opacity-40">
+        <span class="text-2xl block mb-2">📖</span>
+        <p class="text-sm font-semibold text-plum">Generate Legacy</p>
+        <p class="text-xs text-gray-500 mt-1" x-text="answeredCount() < 3 ? 'Need 3+ answers' : 'Create keepsake'"></p>
+      </button>
+      <button @click="activeTab = 'milestones'" class="bg-white rounded-2xl p-4 card-shadow text-left hover:shadow-lg transition min-h-[100px]">
+        <span class="text-2xl block mb-2">🌟</span>
+        <p class="text-sm font-semibold text-plum">Milestones</p>
+        <p class="text-xs text-gray-500 mt-1">Letters & rituals</p>
+      </button>
+      <button @click="generateRitualSuggestions()" :disabled="answeredCount() < 2 || generating" class="bg-white rounded-2xl p-4 card-shadow text-left hover:shadow-lg transition min-h-[100px] disabled:opacity-40">
+        <span class="text-2xl block mb-2">🕯️</span>
+        <p class="text-sm font-semibold text-plum">Ritual Ideas</p>
+        <p class="text-xs text-gray-500 mt-1">Personalized rituals</p>
+      </button>
+    </div>
+
+    <!-- Recent Entries -->
+    <template x-if="recentEntries().length > 0">
+      <div class="bg-white rounded-2xl p-5 card-shadow">
+        <h3 class="text-sm font-semibold text-plum mb-3">📝 Recent Entries</h3>
+        <div class="space-y-2">
+          <template x-for="entry in recentEntries()" :key="entry.id">
+            <div class="bg-cream rounded-xl p-3">
+              <p class="text-xs text-golden font-medium" x-text="entry.category"></p>
+              <p class="text-sm text-plum font-medium mt-1" x-text="entry.prompt"></p>
+              <p class="text-xs text-gray-600 mt-1 line-clamp-2" x-text="entry.answer"></p>
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- PROMPTS TAB -->
+  <div x-show="activeTab === 'prompts'" x-transition class="py-6 space-y-5">
+    <!-- Category Selector -->
+    <div class="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
+      <template x-for="(cat, idx) in promptCategories" :key="idx">
+        <button @click="selectedCategory = idx" :class="selectedCategory === idx ? 'bg-plum text-white' : 'bg-white text-plum border border-rose/40'" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap min-h-[44px] transition flex-shrink-0">
+          <span x-text="cat.emoji + ' ' + cat.name"></span>
+          <span class="ml-1 opacity-60" x-text="'(' + categoryAnswered(idx) + '/' + cat.prompts.length + ')'"></span>
+        </button>
+      </template>
+    </div>
+
+    <!-- Prompts List -->
+    <div class="space-y-4">
+      <template x-for="(prompt, pidx) in promptCategories[selectedCategory].prompts" :key="pidx">
+        <div class="bg-white rounded-2xl p-5 card-shadow fade-in" :id="'prompt-' + selectedCategory + '-' + pidx">
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg" x-text="promptCategories[selectedCategory].emoji"></span>
+              <span class="text-xs px-2 py-1 rounded-full" :class="getAnswer(selectedCategory, pidx) ? 'bg-sage/20 text-sage' : 'bg-rose/20 text-plum'" x-text="getAnswer(selectedCategory, pidx) ? '✓ Answered' : 'Awaiting'"></span>
+            </div>
+            <span class="text-xs text-gray-400" x-text="(pidx+1) + '/' + promptCategories[selectedCategory].prompts.length"></span>
+          </div>
+          <p class="text-sm font-semibold text-plum mb-3 leading-relaxed" x-text="prompt"></p>
+          <textarea x-model="answers[selectedCategory + '-' + pidx]" @input="saveAnswer(selectedCategory, pidx)" :placeholder="getPlaceholder(selectedCategory, pidx)" class="w-full px-4 py-3 rounded-xl border border-rose/30 focus:border-plum focus:ring-2 focus:ring-plum/20 outline-none text-sm resize-none min-h-[100px] bg-cream/50" rows="4"></textarea>
+          <div class="flex gap-2 mt-3">
+            <button @click="getAIHelp(selectedCategory, pidx)" :disabled="generating" class="flex-1 bg-lavender/30 text-plum py-2 rounded-xl text-xs font-medium min-h-[44px] hover:bg-lavender/50 transition disabled:opacity-40">
+              ✨ AI Help Me Express This
+            </button>
+            <button @click="clearAnswer(selectedCategory, pidx)" x-show="getAnswer(selectedCategory, pidx)" class="px-4 py-2 rounded-xl text-xs text-gray-400 hover:text-red-400 hover:bg-red-50 transition min-h-[44px]">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- LEGACY TAB -->
+  <div x-show="activeTab === 'legacy'" x-transition class="py-6 space-y-5">
+    <template x-if="!legacyPacket && !generating">
+      <div class="bg-white rounded-2xl p-6 card-shadow text-center">
+        <div class="text-5xl mb-4">📖</div>
+        <h2 class="text-xl font-bold text-plum mb-2" style="font-family:'Playfair Display',serif">Your Legacy Packet</h2>
+        <p class="text-sm text-gray-600 mb-4">Answer at least 3 prompts, then generate your AI-crafted legacy narrative — a beautiful keepsake weaving together your values, stories, and intentions.</p>
+        <button @click="generateLegacyPacket()" :disabled="answeredCount() < 3" class="btn-golden text-white px-6 py-3 rounded-xl font-semibold text-sm min-h-[44px] disabled:opacity-40 transition">
+          ✨ Generate Legacy Packet (<span x-text="answeredCount()"></span>/3 min)
+        </button>
+      </div>
+    </template>
+
+    <template x-if="generating">
+      <div class="bg-white rounded-2xl p-6 card-shadow text-center fade-in">
+        <div class="text-5xl mb-4 animate-bounce">🌱</div>
+        <h2 class="text-lg font-bold text-plum mb-2" style="font-family:'Playfair Display',serif">Crafting Your Legacy<span class="loading-dots"></span></h2>
+        <p class="text-sm text-gray-500">Weaving your values and stories into a beautiful narrative</p>
+        <div class="mt-4 w-12 h-12 mx-auto border-4 border-plum/20 border-t-plum rounded-full animate-spin"></div>
+      </div>
+    </template>
+
+    <template x-if="legacyPacket && !generating">
+      <div class="space-y-5 fade-in">
+        <!-- Narrative -->
+        <div class="bg-white rounded-2xl p-5 card-shadow">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-plum" style="font-family:'Playfair Display',serif">📜 Your Legacy Narrative</h3>
+            <button @click="copyToClipboard(legacyPacket.narrative)" class="text-xs text-golden hover:text-plum transition min-h-[44px] px-2">📋 Copy</button>
+          </div>
+          <div class="prose prose-sm text-gray-700 leading-relaxed whitespace-pre-line bg-cream rounded-xl p-4 text-sm" x-text="legacyPacket.narrative"></div>
+        </div>
+
+        <!-- Values Summary -->
+        <div class="bg-white rounded-2xl p-5 card-shadow">
+          <h3 class="text-lg font-bold text-plum mb-3" style="font-family:'Playfair Display',serif">💎 Core Values Identified</h3>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="val in legacyPacket.values" :key="val">
+              <span class="px-3 py-1 bg-sage/20 text-sage rounded-full text-xs font-medium" x-text="val"></span>
+            </template>
+          </div>
+        </div>
+
+        <!-- Letter to Baby -->
+        <div class="bg-white rounded-2xl p-5 card-shadow">
+          <h3 class="text-lg font-bold text-plum mb-3" style="font-family:'Playfair Display',serif">💌 Letter to <span x-text="babyName || 'Baby'"></span></h3>
+          <div class="bg-cream rounded-xl p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-line" x-text="legacyPacket.letter"></div>
+        </div>
+
+        <!-- Rituals -->
+        <template x-if="legacyPacket.rituals && legacyPacket.rituals.length > 0">
+          <div class="bg-white rounded-2xl p-5 card-shadow">
+            <h3 class="text-lg font-bold text-plum mb-3" style="font-family:'Playfair Display',serif">🕯️ Suggested Rituals</h3>
+            <div class="space-y-3">
+              <template x-for="(ritual, ri) in legacyPacket.rituals" :key="ri">
+                <div class="bg-cream rounded-xl p-4">
+                  <p class="text-sm font-semibold text-plum" x-text="ritual.name"></p>
+                  <p class="text-xs text-gray-600 mt-1" x-text="ritual.description"></p>
+                  <p class="text-xs text-golden mt-2" x-text="'When: ' + ritual.timing"></p>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Regenerate -->
+        <div class="text-center pb-4">
+          <button @click="generateLegacyPacket()" :disabled="generating" class="btn-primary text-white px-6 py-3 rounded-xl font-semibold text-sm min-h-[44px] disabled:opacity-40 transition">
+            🔄 Regenerate Legacy Packet
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- MILESTONES TAB -->
+  <div x-show="activeTab === 'milestones'" x-transition class="py-6 space-y-5">
+    <div class="bg-white rounded-2xl p-5 card-shadow">
+      <h2 class="text-lg font-bold text-plum mb-2" style="font-family:'Playfair Display',serif">🌟 Milestone Letters</h2>
+      <p class="text-sm text-gray-600 mb-4">Generate personalized letters for each stage of your child's journey. Each letter weaves in your recorded values and stories.</p>
+    </div>
+
+    <div class="space-y-3">
+      <template x-for="(ms, mi) in milestones" :key="mi">
+        <div class="bg-white rounded-2xl p-4 card-shadow milestone-card cursor-pointer" @click="toggleMilestone(mi)">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl" :class="milestoneLetter(mi) ? 'bg-sage/20' : 'bg-rose/20'" x-text="ms.emoji"></div>
+              <div>
+                <p class="text-sm font-semibold text-plum" x-text="ms.title"></p>
+                <p class="text-xs text-gray-500" x-text="ms.timing"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span x-show="milestoneLetter(mi)" class="text-xs text-sage font-medium">✓ Written</span>
+              <svg class="w-5 h-5 text-gray-400 transition-transform" :class="expandedMilestone === mi ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </div>
+          <div x-show="expandedMilestone === mi" x-transition class="mt-4 space-y-3">
+            <p class="text-xs text-gray-600" x-text="ms.description"></p>
+            <template x-if="milestoneLetter(mi)">
+              <div class="bg-cream rounded-xl p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-line" x-text="milestoneLetter(mi)"></div>
+            </template>
+            <div class="flex gap-2">
+              <button @click.stop="generateMilestoneLetter(mi)" :disabled="generating || answeredCount() < 1" class="flex-1 btn-golden text-white py-2 rounded-xl text-xs font-medium min-h-[44px] disabled:opacity-40 transition">
+                <span x-text="milestoneLetter(mi) ? '🔄 Regenerate' : '✨ Generate'"></span> Letter
+              </button>
+              <button x-show="milestoneLetter(mi)" @click.stop="copyToClipboard(milestoneLetter(mi))" class="px-4 py-2 rounded-xl text-xs text-golden hover:bg-golden/10 transition min-h-[44px]">📋</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</main>
+
+<!-- Ritual Suggestions Modal -->
+<template x-if="showRituals">
+  <div class="fixed inset-0 z-50 overlay-blur flex items-end sm:items-center justify-center p-4 fade-in" @click.self="showRituals = false">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full card-shadow max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-plum" style="font-family:'Playfair Display',serif">🕯️ Personalized Rituals</h3>
+        <button @click="showRituals = false" class="p-2 hover:bg-gray-100 rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center">✕</button>
+      </div>
+      <template x-if="ritualSuggestions">
+        <div class="space-y-4">
+          <template x-for="(r, ri) in ritualSuggestions" :key="ri">
+            <div class="bg-cream rounded-xl p-4">
+              <p class="text-sm font-semibold text-plum" x-text="r.name"></p>
+              <p class="text-xs text-gray-600 mt-1 leading-relaxed" x-text="r.description"></p>
+              <p class="text-xs text-golden mt-2 font-medium" x-text="'🕐 ' + r.timing"></p>
+              <p class="text-xs text-sage mt-1" x-text="'🎯 ' + r.purpose"></p>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>
+
+<!-- Settings Modal -->
+<template x-if="showSettings">
+  <div class="fixed inset-0 z-50 overlay-blur flex items-end sm:items-center justify-center p-4 fade-in" @click.self="showSettings = false">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full card-shadow">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-plum" style="font-family:'Playfair Display',serif">⚙️ Settings</h3>
+        <button @click="showSettings = false" class="p-2 hover:bg-gray-100 rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center">✕</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="text-xs font-medium text-gray-600 block mb-1">Parent Name(s)</label>
+          <input x-model="parentName" @input="saveProfile()" class="w-full px-4 py-3 rounded-xl border border-rose/30 focus:border-plum outline-none text-sm min-h-[44px]">
+        </div>
+        <div>
+          <label class="text-xs font-medium text-gray-600 block mb-1">Baby's Name</label>
+          <input x-model="babyName" @input="saveProfile()" class="w-full px-4 py-3 rounded-xl border border-rose/30 focus:border-plum outline-none text-sm min-h-[44px]">
+        </div>
+        <div>
+          <label class="text-xs font-medium text-gray-600 block mb-1">Due Date</label>
+          <input x-model="dueDate" @input="saveProfile()" type="date" class="w-full px-4 py-3 rounded-xl border border-rose/30 focus:border-plum outline-none text-sm min-h-[44px]">
+        </div>
+        <hr class="border-rose/20">
+        <button @click="exportData()" class="w-full bg-sage/20 text-sage py-3 rounded-xl text-sm font-medium min-h-[44px] hover:bg-sage/30 transition">
+          📤 Export All Data (JSON)
+        </button>
+        <button @click="if(confirm('This will erase all your data. Are you sure?')) resetAll()" class="w-full bg-red-50 text-red-400 py-3 rounded-xl text-sm font-medium min-h-[44px] hover:bg-red-100 transition">
+          🗑️ Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Stats Modal -->
+<template x-if="showStats">
+  <div class="fixed inset-0 z-50 overlay-blur flex items-end sm:items-center justify-center p-4 fade-in" @click.self="showStats = false">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full card-shadow">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-plum" style="font-family:'Playfair Display',serif">📊 Your Journey Stats</h3>
+        <button @click="showStats = false" class="p-2 hover:bg-gray-100 rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="bg-cream rounded-xl p-3 flex justify-between">
+          <span class="text-sm text-gray-600">Prompts Answered</span>
+          <span class="text-sm font-bold text-plum" x-text="answeredCount()"></span>
+        </div>
+        <div class="bg-cream rounded-xl p-3 flex justify-between">
+          <span class="text-sm text-gray-600">Words Written</span>
+          <span class="text-sm font-bold text-plum" x-text="totalWords()"></span>
+        </div>
+        <div class="bg-cream rounded-xl p-3 flex justify-between">
+          <span class="text-sm text-gray-600">Legacy Packets Generated</span>
+          <span class="text-sm font-bold text-plum" x-text="legacyGenerations"></span>
+        </div>
+        <div class="bg-cream rounded-xl p-3 flex justify-between">
+          <span class="text-sm text-gray-600">Milestone Letters</span>
+          <span class="text-sm font-bold text-plum" x-text="Object.keys(milestoneLetters).length"></span>
+        </div>
+        <div class="bg-cream rounded-xl p-3 flex justify-between">
+          <span class="text-sm text-gray-600">AI Calls Made</span>
+          <span class="text-sm font-bold text-plum" x-text="aiCallCount"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Toast Notification -->
+<div x-show="toast" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-4" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-plum text-white px-5 py-3 rounded-xl text-sm font-medium card-shadow max-w-xs text-center">
+  <span x-text="toastMessage"></span>
+</div>
+
+<!-- Error Modal -->
+<template x-if="errorMessage">
+  <div class="fixed inset-0 z-50 overlay-blur flex items-center justify-center p-4 fade-in" @click.self="errorMessage = null">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full card-shadow">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">😔</div>
+        <h3 class="text-lg font-bold text-plum" style="font-family:'Playfair Display',serif">Oops!</h3>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line" x-text="errorMessage"></p>
+      <button @click="errorMessage = null" class="w-full mt-4 btn-primary text-white py-3 rounded-xl text-sm font-medium min-h-[44px]">Got it 💪</button>
+    </div>
+  </div>
+</template>
+
+<script>
+// Global AI tracking variables
+window.aiTotalInputTokens = 0;
+window.aiTotalOutputTokens = 0;
+window.aiTotalTime = 0;
+window.aiTimeByAlias = {};
+
+function app() {
+  return {
+    // State
+    activeTab: 'home',
+    showOnboarding: false,
+    showSettings: false,
+    showStats: false,
+    showRituals: false,
+    generating: false,
+    toast: false,
+    toastMessage: '',
+    errorMessage: null,
+
+    // Profile
+    parentName: '',
+    babyName: '',
+    dueDate: '',
+
+    // Data
+    answers: {},
+    legacyPacket: null,
+    milestoneLetters: {},
+    ritualSuggestions: null,
+    legacyGenerations: 0,
+    aiCallCount: 0,
+    selectedCategory: 0,
+    expandedMilestone: null,
+
+    // Prompt Categories
+    promptCategories: [
+      {
+        name: 'Values & Beliefs',
+        emoji: '💎',
+        prompts: [
+          'What are the 3-5 core values you most want to pass on to your child?',
+          'What spiritual or philosophical beliefs guide your life and parenting?',
+          'What does "a good life" mean to you? How would you describe it to your child?',
+          'What traditions from your own upbringing do you want to continue or create anew?',
+          'If your child could learn one lesson from your life, what would it be?'
+        ]
+      },
+      {
+        name: 'Family Stories',
+        emoji: '📚',
+        prompts: [
+          'Tell a story about a grandparent or ancestor that you want your child to know.',
+          'What is the story of how your family came to be where you are today?',
+          'What is a favorite family recipe and the memory attached to it?',
+          'Describe a moment of resilience or courage in your family history.',
+          'What family sayings, songs, or phrases do you want to pass down?'
+        ]
+      },
+      {
+        name: 'Hopes & Dreams',
+        emoji: '🌈',
+        prompts: [
+          'What are your greatest hopes for your child\'s future?',
+          'What kind of relationship do you dream of having with your child?',
+          'What adventures or experiences do you want to share together?',
+          'How do you hope your child will handle adversity?',
+          'What does your ideal family life look like 10 years from now?'
+        ]
+      },
+      {
+        name: 'Love & Intentions',
+        emoji: '💝',
+        prompts: [
+          'How did you feel when you first learned you were expecting?',
+          'What do you want your child to know about the love that created them?',
+          'Describe how you chose (or are choosing) your child\'s name and its meaning.',
+          'What promises or commitments do you want to make to your child?',
+          'Write freely to your baby — what\'s in your heart right now?'
+        ]
+      },
+      {
+        name: 'Wisdom & Advice',
+        emoji: '🦉',
+        prompts: [
+          'What is the most important thing life has taught you so far?',
+          'What mistake taught you the most, and what would you share about it?',
+          'What do you wish someone had told you when you were young?',
+          'What books, songs, or works of art have shaped who you are?',
+          'What does courage mean to you, and when have you had to be brave?'
+        ]
+      }
+    ],
+
+    milestones: [
+      { emoji: '🌱', title: 'Welcome to the World', timing: 'Birth Day', description: 'A letter welcoming your baby into the world, filled with the joy and love of their arrival.' },
+      { emoji: '🎂', title: 'First Birthday', timing: '12 Months', description: 'Reflecting on the incredible first year — milestones, surprises, and boundless love.' },
+      { emoji: '🎒', title: 'First Day of School', timing: '~5 Years', description: 'Encouragement and wisdom as they step into the wider world of learning.' },
+      { emoji: '🌟', title: 'Double Digits', timing: '10 Years', description: 'Celebrating a decade of growth, personality, and the amazing person they\'re becoming.' },
+      { emoji: '🦋', title: 'Becoming a Teen', timing: '13 Years', description: 'Words of support and understanding as they navigate the journey to young adulthood.' },
+      { emoji: '🎓', title: 'Graduation', timing: '~18 Years', description: 'Pride, reflection, and hopes for the next chapter of their independent life.' },
+      { emoji: '💍', title: 'Finding Love', timing: 'When They\'re Ready', description: 'Sharing your wisdom about love, partnership, and what makes relationships meaningful.' },
+      { emoji: '👶', title: 'Becoming a Parent', timing: 'One Day', description: 'The beautiful full-circle moment — sharing your journey as they begin their own.' }
+    ],
+
+    // Methods
+    init() {
+      // Load from localStorage
+      const profile = JSON.parse(localStorage.getItem('prenatal_profile') || '{}');
+      this.parentName = profile.parentName || '';
+      this.babyName = profile.babyName || '';
+      this.dueDate = profile.dueDate || '';
+      this.answers = JSON.parse(localStorage.getItem('prenatal_answers') || '{}');
+      this.legacyPacket = JSON.parse(localStorage.getItem('prenatal_legacy') || 'null');
+      this.milestoneLetters = JSON.parse(localStorage.getItem('prenatal_milestones') || '{}');
+      this.legacyGenerations = parseInt(localStorage.getItem('prenatal_gen_count') || '0');
+      this.aiCallCount = parseInt(localStorage.getItem('prenatal_ai_count') || '0');
+
+      if (!this.parentName) {
+        this.showOnboarding = true;
+      }
+    },
+
+    completeOnboarding() {
+      if (!this.parentName) return;
+      this.showOnboarding = false;
+      this.saveProfile();
+      this.showToast('Welcome to your legacy journey! 🌱');
+    },
+
+    saveProfile() {
+      localStorage.setItem('prenatal_profile', JSON.stringify({
+        parentName: this.parentName,
+        babyName: this.babyName,
+        dueDate: this.dueDate
+      }));
+    },
+
+    saveAnswer(catIdx, promptIdx) {
+      const key = catIdx + '-' + promptIdx;
+      if (this.answers[key] && this.answers[key].trim()) {
+        localStorage.setItem('prenatal_answers', JSON.stringify(this.answers));
+      }
+    },
+
+    getAnswer(catIdx, promptIdx) {
+      const key = catIdx + '-' + promptIdx;
+      return this.answers[key] && this.answers[key].trim() ? this.answers[key] : null;
+    },
+
+    clearAnswer(catIdx, promptIdx) {
+      const key = catIdx + '-' + promptIdx;
+      delete this.answers[key];
+      localStorage.setItem('prenatal_answers', JSON.stringify(this.answers));
+    },
+
+    answeredCount() {
+      return Object.values(this.answers).filter(a => a && a.trim()).length;
+    },
+
+    categoryAnswered(catIdx) {
+      let count = 0;
+      const cat = this.promptCategories[catIdx];
+      for (let i = 0; i < cat.prompts.length; i++) {
+        if (this.getAnswer(catIdx, i)) count++;
+      }
+      return count;
+    },
+
+    completionPercent() {
+      const total = this.promptCategories.reduce((a, c) => a + c.prompts.length, 0);
+      return Math.round((this.answeredCount() / total) * 100);
+    },
+
+    totalWords() {
+      return Object.values(this.answers)
+        .filter(a => a && a.trim())
+        .reduce((sum, a) => sum + a.trim().split(/\s+/).length, 0);
+    },
+
+    recentEntries() {
+      const entries = [];
+      for (const [key, val] of Object.entries(this.answers)) {
+        if (!val || !val.trim()) continue;
+        const [catIdx, promptIdx] = key.split('-').map(Number);
+        const cat = this.promptCategories[catIdx];
+        if (cat) {
+          entries.push({
+            id: key,
+            category: cat.name,
+            prompt: cat.prompts[promptIdx],
+            answer: val
+          });
+        }
+      }
+      return entries.slice(-3).reverse();
+    },
+
+    formatDate(dateStr) {
+      if (!dateStr) return '';
+      return new Date(dateStr).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    },
+
+    daysUntilDue() {
+      if (!this.dueDate) return '?';
+      const diff = Math.ceil((new Date(this.dueDate) - new Date()) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? diff : 0;
+    },
+
+    getPlaceholder(catIdx, promptIdx) {
+      const placeholders = [
+        'Take your time... speak from the heart 💕',
+        'There\'s no wrong answer — just your truth ✨',
+        'Share as much or as little as feels right 🌿',
+        'Your child will treasure these words one day 📖',
+        'Let the words flow naturally 🌊'
+      ];
+      return placeholders[(catIdx + promptIdx) % placeholders.length];
+    },
+
+    scrollToNext() {
+      for (let ci = 0; ci < this.promptCategories.length; ci++) {
+        for (let pi = 0; pi < this.promptCategories[ci].prompts.length; pi++) {
+          if (!this.getAnswer(ci, pi)) {
+            this.selectedCategory = ci;
+            this.$nextTick(() => {
+              const el = document.getElementById('prompt-' + ci + '-' + pi);
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+            return;
+          }
+        }
+      }
+    },
+
+    toggleMilestone(idx) {
+      this.expandedMilestone = this.expandedMilestone === idx ? null : idx;
+    },
+
+    milestoneLetter(idx) {
+      return this.milestoneLetters[idx] || null;
+    },
+
+    showToast(msg) {
+      this.toastMessage = msg;
+      this.toast = true;
+      setTimeout(() => { this.toast = false; }, 3000);
+    },
+
+    copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        this.showToast('Copied to clipboard! 📋');
+      }).catch(() => {
+        this.showToast('Could not copy — try selecting manually');
+      });
+    },
+
+    gatherAnswersText() {
+      const parts = [];
+      for (const [key, val] of Object.entries(this.answers)) {
+        if (!val || !val.trim()) continue;
+        const [catIdx, promptIdx] = key.split('-').map(Number);
+        const cat = this.promptCategories[catIdx];
+        if (cat) {
+          parts.push(`[${cat.name}] Q: ${cat.prompts[promptIdx]}\nA: ${val.trim()}`);
+        }
+      }
+      return parts.join('\n\n');
+    },
+
+    async callAI(prompt, retries = 3) {
+      const startTime = Date.now();
+      const alias = 'genericAI';
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const resp = await fetch('https://16504442930.work/run_prompt', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              alias: alias,
+              params: { prompt: prompt }
+            })
+          });
+          const data = await resp.json();
+          if (data.error) {
+            if (attempt === retries - 1) {
+              // Format error with AI
+              const errMsg = await this.formatError(data, attempt + 1);
+              throw new Error(errMsg);
+            }
+            continue;
+          }
+          const elapsed = Date.now() - startTime;
+          window.aiTotalTime += elapsed;
+          window.aiTimeByAlias[alias] = (window.aiTimeByAlias[alias] || 0) + elapsed;
+          if (data.input_tokens) window.aiTotalInputTokens += data.input_tokens;
+          if (data.output_tokens) window.aiTotalOutputTokens += data.output_tokens;
+          this.aiCallCount++;
+          localStorage.setItem('prenatal_ai_count', this.aiCallCount.toString());
+          return data;
+        } catch (e) {
+          if (attempt === retries - 1) {
+            throw e;
+          }
+        }
+      }
+    },
+
+    async formatError(apiResponse, attempts) {
+      try {
+        const resp = await fetch('https://16504442930.work/run_prompt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            alias: 'genericAI',
+            params: {
+              prompt: `You are a friendly error message formatter. Take this API error and rewrite it as a user-friendly message that empowers the user to fix the issue. Include the original error details at the end. Return a JSON object with a single key "message" of type string.
+
+API Response: ${JSON.stringify(apiResponse)}
+Number of retry attempts: ${attempts}
+
+Return format: {"message": "<friendly error message string that includes advice and the full original error>"}`
+            }
+          })
+        });
+        const data = await resp.json();
+        return data.message || `Something went wrong after ${attempts} attempts. Please try again in a moment. Details: ${JSON.stringify(apiResponse)}`;
+      } catch {
+        return `We encountered an issue after ${attempts} attempts. Please check your connection and try again. Technical details: ${JSON.stringify(apiResponse)}`;
+      }
+    },
+
+    async getAIHelp(catIdx, promptIdx) {
+      const prompt = this.promptCategories[catIdx].prompts[promptIdx];
+      const currentAnswer = this.answers[catIdx + '-' + promptIdx] || '';
+      this.generating = true;
+
+      try {
+        const aiPrompt = `You are a warm, empathetic writing assistant helping an expectant parent record their legacy for their child. The parent's name is "${this.parentName}" and the baby's name is "${this.babyName || 'their baby'}".
+
+The prompt they're responding to is: "${prompt}"
+${currentAnswer ? `They've started writing: "${currentAnswer}"` : 'They haven\'t started writing yet.'}
+
+Help them express their thoughts by providing a heartfelt, authentic draft response. Write in first person as if you are the parent. Be warm, genuine, and specific — avoid generic platitudes. Keep it 2-4 paragraphs. Make it feel personal and real.
+
+Return a JSON object with exactly this structure:
+{
+  "suggestion": "<string: the suggested response text, 2-4 paragraphs>"
+}`;
+
+        const data = await this.callAI(aiPrompt);
+        const key = catIdx + '-' + promptIdx;
+        if (data.suggestion) {
+          this.answers[key] = currentAnswer ? currentAnswer + '\n\n--- AI suggestion ---\n' + data.suggestion : data.suggestion;
+          localStorage.setItem('prenatal_answers', JSON.stringify(this.answers));
+          this.showToast('AI suggestion added! Edit freely ✨');
+        }
+      } catch (e) {
+        this.errorMessage = e.message || 'Could not get AI help. Please try again.';
+      } finally {
+        this.generating = false;
+      }
+    },
+
+    async generateLegacyPacket() {
+      if (this.answeredCount() < 3) return;
+      this.generating = true;
+      this.activeTab = 'legacy';
+
+      try {
+        const answersText = this.gatherAnswersText();
+        const prompt = `You are an expert legacy writer and family historian. You help expectant parents create a beautiful, cohesive legacy keepsake for their child.
+
+Parent name(s): "${this.parentName}"
+Baby name: "${this.babyName || 'Baby'}"
+Due date: "${this.dueDate || 'not specified'}"
+
+Here are the parent's responses to various guided prompts:
+
+${answersText}
+
+Based on ALL of these responses, create a comprehensive legacy packet. Return a JSON object with EXACTLY this structure:
+{
+  "narrative": "<string: A beautifully written 4-6 paragraph cohesive narrative that weaves together the parent's values, stories, and intentions into a flowing story. Write in third person about the family. Use vivid, warm language. This should read like a beautiful family memoir entry.>",
+  "values": ["<string: value 1>", "<string: value 2>", "<string: value 3>", "<string: value 4>", "<string: value 5>"],
+  "letter": "<string: A heartfelt 3-4 paragraph letter written directly to the baby from the parent(s). Use 'Dear [baby name]' format. Make it deeply personal based on their actual responses. Include specific details they shared.>",
+  "rituals": [
+    {"name": "<string: ritual name>", "description": "<string: 2-3 sentence description>", "timing": "<string: when to do it>"},
+    {"name": "<string: ritual name>", "description": "<string: 2-3 sentence description>", "timing": "<string: when to do it>"},
+    {"name": "<string: ritual name>", "description": "<string: 2-3 sentence description>", "timing": "<string: when to do it>"}
+  ]
+}
+
+The values array should contain exactly 5 strings identifying core values from their responses.
+The rituals array should contain exactly 3 objects, each personalized to the family's stated values and traditions.
+Make everything deeply personal and specific to what the parent shared — never generic.`;
+
+        const data = await this.callAI(prompt);
+        this.legacyPacket = {
+          narrative: data.narrative || 'Could not generate narrative.',
+          values: data.values || [],
+          letter: data.letter || 'Could not generate letter.',
+          rituals: data.rituals || []
+        };
+        localStorage.setItem('prenatal_legacy', JSON.stringify(this.legacyPacket));
+        this.legacyGenerations++;
+        localStorage.setItem('prenatal_gen_count', this.legacyGenerations.toString());
+        this.showToast('Your legacy packet is ready! 📖✨');
+      } catch (e) {
+        this.errorMessage = e.message || 'Could not generate legacy packet. Please try again.';
+      } finally {
+        this.generating = false;
+      }
+    },
+
+    async generateMilestoneLetter(milestoneIdx) {
+      this.generating = true;
+      const ms = this.milestones[milestoneIdx];
+      const answersText = this.gatherAnswersText();
+
+      try {
+        const prompt = `You are a warm, eloquent letter writer helping parents create a milestone letter for their child.
+
+Parent name(s): "${this.parentName}"
+Baby name: "${this.babyName || 'sweetheart'}"
+
+Milestone: "${ms.title}" (${ms.timing})
+Description: ${ms.description}
+
+Here are the parent's recorded values and stories:
+${answersText}
+
+Write a beautiful, deeply personal letter from the parent(s) to their child for this specific milestone moment. The letter should:
+- Address the child by name
+- Reference specific values, stories, and hopes the parent shared
+- Be appropriate for the developmental stage/timing
+- Be 3-5 paragraphs
+- Feel authentic, warm, and emotionally resonant
+- Include specific callbacks to the parent's recorded responses
+
+Return a JSON object with exactly this structure:
+{
+  "letter": "<string: the complete milestone letter, 3-5 paragraphs>"
+}`;
+
+        const data = await this.callAI(prompt);
+        if (data.letter) {
+          this.milestoneLetters[milestoneIdx] = data.letter;
+          localStorage.setItem('prenatal_milestones', JSON.stringify(this.milestoneLetters));
+          this.showToast(`${ms.emoji} Milestone letter created!`);
+        }
+      } catch (e) {
+        this.errorMessage = e.message || 'Could not generate milestone letter. Please try again.';
+      } finally {
+        this.generating = false;
+      }
+    },
+
+    async generateRitualSuggestions() {
+      if (this.answeredCount() < 2) return;
+      this.generating = true;
+
+      try {
+        const answersText = this.gatherAnswersText();
+        const prompt = `You are a family ritual designer and spiritual guide. Based on a family's values and stories, create personalized ritual suggestions.
+
+Parent name(s): "${this.parentName}"
+Baby name: "${this.babyName || 'Baby'}"
+
+Family's recorded values and stories:
+${answersText}
+
+Create 5 unique, personalized family ritual suggestions based on their specific values and traditions. Each should be practical and meaningful.
+
+Return a JSON object with exactly this structure:
+{
+  "rituals": [
+    {"name": "<string: creative ritual name>", "description": "<string: 3-4 sentences describing the ritual in detail>", "timing": "<string: when/how often>", "purpose": "<string: 1 sentence about what value this reinforces>"},
+    {"name": "<string>", "description": "<string>", "timing": "<string>", "purpose": "<string>"},
+    {"name": "<string>", "description": "<string>", "timing": "<string>", "purpose": "<string>"},
+    {"name": "<string>", "description": "<string>", "timing": "<string>", "purpose": "<string>"},
+    {"name": "<string>", "description": "<string>", "timing": "<string>", "purpose": "<string>"}
+  ]
+}
+
+The rituals array must contain exactly 5 objects. Make them specific to this family's stated values, never generic.`;
+
+        const data = await this.callAI(prompt);
+        this.ritualSuggestions = data.rituals || [];
+        this.showRituals = true;
+        this.showToast('Ritual suggestions ready! 🕯️');
+      } catch (e) {
+        this.errorMessage = e.message || 'Could not generate ritual suggestions. Please try again.';
+      } finally {
+        this.generating = false;
+      }
+    },
+
+    exportData() {
+      const data = {
+        profile: { parentName: this.parentName, babyName: this.babyName, dueDate: this.dueDate },
+        answers: this.answers,
+        legacyPacket: this.legacyPacket,
+        milestoneLetters: this.milestoneLetters,
+        exportDate: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `prenatal-legacy-${this.parentName.replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      this.showToast('Data exported! 📤');
+    },
+
+    resetAll() {
+      localStorage.removeItem('prenatal_profile');
+      localStorage.removeItem('prenatal_answers');
+      localStorage.removeItem('prenatal_legacy');
+      localStorage.removeItem('prenatal_milestones');
+      localStorage.removeItem('prenatal_gen_count');
+      localStorage.removeItem('prenatal_ai_count');
+      this.parentName = '';
+      this.babyName = '';
+      this.dueDate = '';
+      this.answers = {};
+      this.legacyPacket = null;
+      this.milestoneLetters = {};
+      this.legacyGenerations = 0;
+      this.aiCallCount = 0;
+      this.showSettings = false;
+      this.showOnboarding = true;
+      this.activeTab = 'home';
+    }
+  };
+}
+</script>
+</body>
+</html>
